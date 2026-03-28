@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWEWS Job Portal - Jio Careers</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --jio-red: #e40046;
+            --jio-dark-red: #c8003c;
+            --jio-blue: #0f3cc9;
+            --jio-light-blue: #eef2ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+        }
+
+        .form-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .toast {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .step-indicator.active .step-circle {
+            background-color: var(--jio-red);
+            color: white;
+            border-color: var(--jio-red);
+        }
+
+        .step-indicator.completed .step-circle {
+            background-color: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .step-indicator.active .step-text {
+            color: var(--jio-red);
+            font-weight: 600;
+        }
+
+        .step-indicator.completed .step-line {
+            background-color: #10b981;
+        }
+
+        .step-indicator .step-circle {
+            transition: all 0.3s ease;
+        }
+
+        .jio-btn {
+            background-color: var(--jio-red);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .jio-btn:hover {
+            background-color: var(--jio-dark-red);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(228, 0, 70, 0.2);
+        }
+
+        .jio-btn:active {
+            transform: translateY(0);
+        }
+
+        .jio-btn-outline {
+            border: 2px solid var(--jio-red);
+            color: var(--jio-red);
+            transition: all 0.3s ease;
+        }
+
+        .jio-btn-outline:hover {
+            background-color: var(--jio-red);
+            color: white;
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--jio-red);
+            box-shadow: 0 0 0 3px rgba(228, 0, 70, 0.1);
+        }
+
+        .error-field {
+            border-color: var(--jio-red) !important;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .file-upload input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .fresher-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .fresher-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--jio-red);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .close-button {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #555;
+            transition: color 0.2s ease-in-out;
+        }
+        .close-button:hover {
+            color: #e40046;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .step-indicator {
+                width: auto; /* Allow natural width */
+                flex: 1; /* Distribute space evenly */
+            }
+            .step-indicator .step-text {
+                font-size: 0.75rem; /* Smaller text on small screens */
+                text-align: center;
+            }
+            .step-indicator .step-circle {
+                width: 36px;
+                height: 36px;
+                font-size: 0.875rem;
+            }
+            .progress-bar {
+                top: 45%; /* Adjust vertical position of progress line */
+            }
+            .close-button {
+                top: 0.5rem;
+                right: 0.5rem;
+                font-size: 1.2rem;
+            }
+            .form-container {
+                padding-top: 2rem; /* Add some padding to the top on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <main class="flex-grow py-8 px-4 md:px-10">
+            <div class="max-w-6xl mx-auto relative bg-white rounded-xl shadow-lg p-6 md:p-8">
+                <button type="button" id="closeApplicationBtn" class="close-button" title="Close Application">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <section class="py-10 bg-white rounded-lg shadow-sm mb-8">
+                    <div class="container mx-auto px-4">
+                        <div class="mb-8 text-center">
+                            <h2 class="text-3xl md:text-4xl font-extrabold text-red-600">Apply Now</h2>
+                            <p class="text-gray-600 mt-2">Join the Jio team through SWEWS</p>
+                        </div>
+
+                        <div class="mb-8 text-center">
+                            <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Job Application Form</h1>
+                            <p class="text-gray-600 mt-2">Complete the form below to apply for a position</p>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="flex justify-between items-center mb-10 relative">
+                    <div class="step-indicator active flex flex-col items-center z-10 w-1/3">
+                        <div class="step-circle w-10 h-10 rounded-full border-2 border-gray-300 flex items-center justify-center font-semibold">
+                            1
+                        </div>
+                        <div class="step-text mt-2 text-sm md:text-base">Personal Details</div>
+                    </div>
+
+                    <div class="step-indicator flex flex-col items-center z-10 w-1/3">
+                        <div class="step-circle w-10 h-10 rounded-full border-2 border-gray-300 flex items-center justify-center font-semibold">
+                            2
+                        </div>
+                        <div class="step-text mt-2 text-sm md:text-base">Education</div>
+                    </div>
+
+                    <div class="step-indicator flex flex-col items-center z-10 w-1/3">
+                        <div class="step-circle w-10 h-10 rounded-full border-2 border-gray-300 flex items-center justify-center font-semibold">
+                            3
+                        </div>
+                        <div class="step-text mt-2 text-sm md:text-base">Experience</div>
+                    </div>
+
+                    <div class="absolute top-5 left-0 w-full h-0.5 bg-gray-200 z-0">
+                        <div class="progress-bar h-full bg-[#e40046] w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+
+                <div class="rounded-xl">
+                    <form id="jobApplicationForm">
+                        <div id="step1" class="step-content">
+                            <h2 class="text-xl font-semibold mb-6 flex items-center">
+                                <i class="fas fa-user-circle text-[#e40046] mr-2"></i>
+                                Personal Details
+                            </h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">First Name <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-user text-gray-400"></i>
+                                        </div>
+                                        <input type="text" id="firstName" name="first-name" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="Enter your first name" minlength="2" maxlength="50">
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">First name is required and must be between 2 and 50 characters.</p>
+                                </div>
+
+                                <div>
+                                    <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">Last Name <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-user text-gray-400"></i>
+                                        </div>
+                                        <input type="text" id="lastName" name="last-name" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="Enter your last name" minlength="2" maxlength="50">
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">Last name is required and must be between 2 and 50 characters.</p>
+                                </div>
+
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-envelope text-gray-400"></i>
+                                        </div>
+                                        <input type="email" id="email" name="email" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="Enter your email address">
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">Please enter a valid email address.</p>
+                                </div>
+
+                                <div>
+                                    <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-phone text-gray-400"></i>
+                                        </div>
+                                        <input type="tel" id="phone" name="phone" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="e.g., 9876543210" pattern="[0-9]{10}" maxlength="10">
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">Please enter a valid 10-digit phone number.</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 flex justify-end">
+                                <button type="button" id="step1Next" class="jio-btn rounded-lg px-6 py-3 font-medium flex items-center">
+                                    Continue
+                                    <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="step2" class="step-content hidden">
+                            <h2 class="text-xl font-semibold mb-6 flex items-center">
+                                <i class="fas fa-graduation-cap text-[#e40046] mr-2"></i>
+                                Education Details
+                            </h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="qualification" class="block text-sm font-medium text-gray-700 mb-1">Highest Qualification <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-certificate text-gray-400"></i>
+                                        </div>
+                                        <select id="qualification" name="qualification" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none appearance-none">
+                                            <option value="">Select qualification</option>
+                                            <option value="High School">High School</option>
+                                            <option value="Diploma">Diploma</option>
+                                            <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                            <option value="Master's Degree">Master's Degree</option>
+                                            <option value="PhD">PhD</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                            <i class="fas fa-chevron-down text-gray-400"></i>
+                                        </div>
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">Please select your highest qualification.</p>
+                                </div>
+
+                                <div>
+                                    <label for="university" class="block text-sm font-medium text-gray-700 mb-1">University/Institution <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-university text-gray-400"></i>
+                                        </div>
+                                        <input type="text" id="university" name="university" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="Enter your university/institution" minlength="2" maxlength="100">
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">University/Institution is required and must be between 2 and 100 characters.</p>
+                                </div>
+
+                                <div>
+                                    <label for="passingYear" class="block text-sm font-medium text-gray-700 mb-1">Year of Passing <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-calendar text-gray-400"></i>
+                                        </div>
+                                        <select id="passingYear" name="passing-year" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none appearance-none">
+                                            <option value="">Select year</option>
+                                            <script>
+                                                const currentYear = new Date().getFullYear();
+                                                for (let year = currentYear; year >= currentYear - 30; year--) {
+                                                    document.write(`<option value="${year}">${year}</option>`);
+                                                }
+                                                document.write('<option value="older">Before ' + (currentYear - 29) + '</option>');
+                                            </script>
+                                        </select>
+                                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                            <i class="fas fa-chevron-down text-gray-400"></i>
+                                        </div>
+                                    </div>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">Year of passing is required.</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Resume Upload <span class="text-[#e40046]">*</span></label>
+                                    <div class="relative">
+                                        <div class="file-upload w-full">
+                                            <div class="flex items-center justify-center w-full">
+                                                <label class="flex flex-col w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
+                                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                                        <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
+                                                        <p class="text-sm text-gray-600">
+                                                            <span class="font-medium text-[#e40046]">Click to upload</span> or drag and drop
+                                                        </p>
+                                                        <p class="text-xs text-gray-500 mt-1">PDF, DOC, DOCX (Max. 2MB)</p>
+                                                    </div>
+                                                    <input id="resume" name="resume" type="file" class="hidden" accept=".pdf,.doc,.docx" />
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="selectedFileName" class="text-sm text-gray-600 mt-2"></p>
+                                    <p class="error-message text-[#e40046] text-sm mt-1 hidden">Resume is required and must be a PDF, DOC, or DOCX file (max 2MB).</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 flex justify-between">
+                                <button type="button" id="step2Prev" class="jio-btn-outline rounded-lg px-6 py-3 font-medium flex items-center">
+                                    <i class="fas fa-arrow-left mr-2"></i>
+                                    Previous
+                                </button>
+                                <button type="button" id="step2Next" class="jio-btn rounded-lg px-6 py-3 font-medium flex items-center">
+                                    Continue
+                                    <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="step3" class="step-content hidden">
+                            <h2 class="text-xl font-semibold mb-6 flex items-center">
+                                <i class="fas fa-briefcase text-[#e40046] mr-2"></i>
+                                Experience Details
+                            </h2>
+
+                            <div class="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200 flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-700">I am a fresher</p>
+                                    <p class="text-sm text-gray-500">Toggle this if you have no prior work experience</p>
+                                </div>
+                                <label class="fresher-switch">
+                                    <input type="checkbox" id="fresherToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div id="experienceFields">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="company" class="block text-sm font-medium text-gray-700 mb-1">Company Name <span class="text-[#e40046]">*</span></label>
+                                        <div class="relative">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <i class="fas fa-building text-gray-400"></i>
+                                            </div>
+                                            <input type="text" id="company" name="company" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="Enter company name" minlength="2" maxlength="100">
+                                        </div>
+                                        <p class="error-message text-[#e40046] text-sm mt-1 hidden">Company name is required and must be between 2 and 100 characters.</p>
+                                    </div>
+
+                                    <div>
+                                        <label for="position" class="block text-sm font-medium text-gray-700 mb-1">Position <span class="text-[#e40046]">*</span></label>
+                                        <div class="relative">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <i class="fas fa-user-tie text-gray-400"></i>
+                                            </div>
+                                            <input type="text" id="position" name="position" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none" placeholder="Enter your position" minlength="2" maxlength="100">
+                                        </div>
+                                        <p class="error-message text-[#e40046] text-sm mt-1 hidden">Position is required and must be between 2 and 100 characters.</p>
+                                    </div>
+
+                                    <div>
+                                        <label for="experience" class="block text-sm font-medium text-gray-700 mb-1">Years of Experience <span class="text-[#e40046]">*</span></label>
+                                        <div class="relative">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <i class="fas fa-clock text-gray-400"></i>
+                                            </div>
+                                            <select id="experience" name="experience" class="input-field pl-10 block w-full rounded-lg border border-gray-300 py-3 px-4 shadow-sm focus:outline-none appearance-none">
+                                                <option value="">Select experience</option>
+                                                <option value="Less than 1 year">Less than 1 year</option>
+                                                <option value="1-2 years">1-2 years</option>
+                                                <option value="3-5 years">3-5 years</option>
+                                                <option value="5-10 years">5-10 years</option>
+                                                <option value="10+ years">10+ years</option>
+                                            </select>
+                                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                                <i class="fas fa-chevron-down text-gray-400"></i>
+                                            </div>
+                                        </div>
+                                        <p class="error-message text-[#e40046] text-sm mt-1 hidden">Years of experience is required.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="consent" name="consent" class="form-checkbox h-5 w-5 text-[#e40046] rounded-md border-gray-300 focus:ring-[#e40046]">
+                                    <span class="ml-2 text-sm text-gray-700">I agree to the <a href="#" class="text-[#e40046] hover:underline">terms and conditions</a> and consent to my data being stored. <span class="text-[#e40046]">*</span></span>
+                                </label>
+                                <p class="error-message text-[#e40046] text-sm mt-1 hidden">Consent is required to submit your application.</p>
+                            </div>
+
+                            <div class="mt-8 flex justify-between">
+                                <button type="button" id="step3Prev" class="jio-btn-outline rounded-lg px-6 py-3 font-medium flex items-center">
+                                    <i class="fas fa-arrow-left mr-2"></i>
+                                    Previous
+                                </button>
+                                <button type="submit" id="submitBtn" class="jio-btn rounded-lg px-6 py-3 font-medium flex items-center">
+                                    <span id="submitSpinner" class="spinner hidden"></span>
+                                    <span>Submit Application</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-gray-800 text-white py-6 px-6 md:px-10">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center">
+                            <div class="text-2xl font-bold text-[#e40046]">SWEWS</div>
+                            <div class="ml-2 text-xs bg-[#e40046] text-white px-2 py-0.5 rounded-md">Jio Careers</div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-1">© 2023 SWEWS. All rights reserved.</p>
+                    </div>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="toastContainer" class="fixed top-5 right-5 z-50"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const form = document.getElementById('jobApplicationForm');
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+            const step1Next = document.getElementById('step1Next');
+            const step2Prev = document.getElementById('step2Prev');
+            const step2Next = document.getElementById('step2Next');
+            const step3Prev = document.getElementById('step3Prev');
+            const submitBtn = document.getElementById('submitBtn');
+            const submitSpinner = document.getElementById('submitSpinner');
+            const toastContainer = document.getElementById('toastContainer');
+            const resumeInput = document.getElementById('resume');
+            const selectedFileName = document.getElementById('selectedFileName');
+            const fresherToggle = document.getElementById('fresherToggle');
+            const experienceFields = document.getElementById('experienceFields');
+            const progressBar = document.querySelector('.progress-bar');
+            const closeApplicationBtn = document.getElementById('closeApplicationBtn');
+
+            // Step indicators
+            const stepIndicators = document.querySelectorAll('.step-indicator');
+
+            // Current step
+            let currentStep = 1;
+
+            // Function to reset error messages and borders
+            function clearErrors() {
+                document.querySelectorAll('.error-field').forEach(field => {
+                    field.classList.remove('error-field');
+                });
+                document.querySelectorAll('.error-message').forEach(message => {
+                    message.classList.add('hidden');
+                });
+                // Also clear error state for file upload label
+                const resumeLabel = resumeInput.closest('.file-upload')?.querySelector('label');
+                if (resumeLabel) {
+                    resumeLabel.classList.remove('error-field');
+                }
+            }
+
+            // Update step indicators
+            function updateStepIndicators(step) {
+                stepIndicators.forEach((indicator, index) => {
+                    const stepNumber = index + 1;
+                    const stepCircle = indicator.querySelector('.step-circle');
+
+                    if (stepNumber < step) {
+                        indicator.classList.remove('active');
+                        indicator.classList.add('completed');
+                        stepCircle.innerHTML = '<i class="fas fa-check"></i>';
+                    } else if (stepNumber === step) {
+                        indicator.classList.add('active');
+                        indicator.classList.remove('completed');
+                        stepCircle.textContent = stepNumber;
+                    } else {
+                        indicator.classList.remove('active', 'completed');
+                        stepCircle.textContent = stepNumber;
+                    }
+                });
+
+                // Update progress bar
+                const progressPercentage = ((step - 1) / 2) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+
+            // Show toast notification
+            function showToast(message, type) {
+                const toast = document.createElement('div');
+                toast.className = `toast p-4 mb-4 rounded-lg shadow-lg ${type === 'success' ? 'bg-green-50 border-l-4 border-green-500' : 'bg-red-50 border-l-4 border-red-500'}`;
+
+                toast.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas ${type === 'success' ? 'fa-check-circle text-green-600' : 'fa-exclamation-circle text-red-600'}"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm ${type === 'success' ? 'text-green-700' : 'text-red-700'}">${message}</p>
+                        </div>
+                        <div class="ml-auto pl-3">
+                            <div class="-mx-1.5 -my-1.5">
+                                <button type="button" class="toast-close inline-flex rounded-md p-1.5 ${type === 'success' ? 'text-green-500 hover:bg-green-100' : 'text-red-500 hover:bg-red-100'}">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                toastContainer.appendChild(toast);
+
+                // Close toast
+                toast.querySelector('.toast-close').addEventListener('click', function() {
+                    toast.remove();
+                });
+
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (toast.parentNode) { // Check if toast still exists before removing
+                        toast.remove();
+                    }
+                }, 5000);
+            }
+
+            // Validate step 1
+            function validateStep1() {
+                let isValid = true;
+                const firstName = document.getElementById('firstName');
+                const lastName = document.getElementById('lastName');
+                const email = document.getElementById('email');
+                const phone = document.getElementById('phone');
+
+                clearErrors(); // Clear all errors before re-validating
+
+                // Validate first name
+                if (!firstName.value.trim() || firstName.value.trim().length < 2 || firstName.value.trim().length > 50) {
+                    firstName.classList.add('error-field');
+                    firstName.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+                // Validate last name
+                if (!lastName.value.trim() || lastName.value.trim().length < 2 || lastName.value.trim().length > 50) {
+                    lastName.classList.add('error-field');
+                    lastName.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                // Validate email
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email.value.trim() || !emailRegex.test(email.value.trim())) {
+                    email.classList.add('error-field');
+                    email.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                // Validate phone (10 digits)
+                const phoneRegex = /^\d{10}$/;
+                if (!phone.value.trim() || !phoneRegex.test(phone.value.trim())) {
+                    phone.classList.add('error-field');
+                    // phone.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            // Validate step 2
+            function validateStep2() {
+                let isValid = true;
+                const qualification = document.getElementById('qualification');
+                const university = document.getElementById('university');
+                const passingYear = document.getElementById('passingYear');
+                const resume = document.getElementById('resume');
+
+                clearErrors(); // Clear all errors before re-validating
+
+                // Validate qualification
+                if (!qualification.value) {
+                    qualification.classList.add('error-field');
+                    qualification.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                // Validate university
+                if (!university.value.trim() || university.value.trim().length < 2 || university.value.trim().length > 100) {
+                    university.classList.add('error-field');
+                    university.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                // Validate passing year
+                if (!passingYear.value) {
+                    passingYear.classList.add('error-field');
+                    passingYear.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                // Validate resume
+                if (!resume.files.length) {
+                    resume.closest('.file-upload')?.querySelector('label')?.classList.add('error-field'); // Add error border to the label container
+                    resume.closest('div')?.querySelector('.error-message')?.classList.remove('hidden'); // Correctly target the error message
+                    isValid = false;
+                } else {
+                    const file = resume.files[0];
+                    const fileSize = file.size / (1024 * 1024); // in MB
+                    const fileType = file.type;
+                    const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+                    if (fileSize > 2) {
+                        showToast('File size exceeds 2MB limit.', 'error');
+                        // No need to clear input or filename, just show error and mark invalid
+                        resume.closest('.file-upload')?.querySelector('label')?.classList.add('error-field'); // Add error border
+                        isValid = false; // Mark invalid
+                    } else if (!validTypes.includes(fileType)) {
+                        showToast('Invalid file type. Please upload PDF, DOC, or DOCX.', 'error');
+                        // No need to clear input or filename, just show error and mark invalid
+                        resume.closest('.file-upload')?.querySelector('label')?.classList.add('error-field'); // Add error border
+                        isValid = false; // Mark invalid
+                    } else {
+                        selectedFileName.textContent = `Selected file: ${file.name}`;
+                        // The resume is valid, but avoid showing success toast immediately
+                        // as user might still be filling other fields. This can be re-evaluated.
+                    }
+                }
+
+                return isValid;
+            }
+
+            // Validate step 3
+            function validateStep3() {
+                const consentCheckbox = document.getElementById('consent');
+                let isValid = true;
+
+                clearErrors(); // Clear all errors before re-validating
+
+                // If fresher is selected, skip experience fields validation
+                if (!fresherToggle.checked) {
+                    const company = document.getElementById('company');
+                    const position = document.getElementById('position');
+                    const experience = document.getElementById('experience');
+
+                    // Validate company
+                    if (!company.value.trim() || company.value.trim().length < 2 || company.value.trim().length > 100) {
+                        company.classList.add('error-field');
+                        company.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                        isValid = false;
+                    }
+
+                    // Validate position
+                    if (!position.value.trim() || position.value.trim().length < 2 || position.value.trim().length > 100) {
+                        position.classList.add('error-field');
+                        position.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                        isValid = false;
+                    }
+
+                    // Validate experience
+                    if (!experience.value) {
+                        experience.classList.add('error-field');
+                        experience.nextElementSibling.nextElementSibling.classList.remove('hidden');
+                        isValid = false;
+                    }
+                }
+
+                // Validate consent
+                if (!consentCheckbox.checked) {
+                    consentCheckbox.closest('div')?.querySelector('.error-message')?.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            // Event listeners
+            step1Next.addEventListener('click', function() {
+                if (validateStep1()) {
+                    step1.classList.add('hidden');
+                    step2.classList.remove('hidden');
+                    currentStep = 2;
+                    updateStepIndicators(currentStep);
+                    showToast('Personal details saved successfully!', 'success');
+                    window.scrollTo(0, 0);
+                } else {
+                    showToast('Please fill in all required fields correctly for Personal Details.', 'error');
+                }
+            });
+
+            step2Prev.addEventListener('click', function() {
+                clearErrors();
+                step2.classList.add('hidden');
+                step1.classList.remove('hidden');
+                currentStep = 1;
+                updateStepIndicators(currentStep);
+                window.scrollTo(0, 0);
+            });
+
+            step2Next.addEventListener('click', function() {
+                if (validateStep2()) {
+                    step2.classList.add('hidden');
+                    step3.classList.remove('hidden');
+                    currentStep = 3;
+                    updateStepIndicators(currentStep);
+                    showToast('Education details saved successfully!', 'success');
+                    window.scrollTo(0, 0);
+                } else {
+                    showToast('Please fill in all required fields correctly for Education Details.', 'error');
+                }
+            });
+
+            step3Prev.addEventListener('click', function() {
+                clearErrors();
+                step3.classList.add('hidden');
+                step2.classList.remove('hidden');
+                currentStep = 2;
+                updateStepIndicators(currentStep);
+                window.scrollTo(0, 0);
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (validateStep3()) { // Only validate step 3 on submit
+                    // Show spinner
+                    submitBtn.disabled = true;
+                    submitSpinner.classList.remove('hidden');
+
+                    const formData = new FormData(form);
+
+                    // If fresher, explicitly set company, position, experience
+                    if (fresherToggle.checked) {
+                        formData.set('company', 'N/A');
+                        formData.set('position', 'Fresher');
+                        formData.set('experience', 'Less than 1 year');
+                    }
+
+
+
+                    fetch("submit.php", {
+  method: "POST",
+  body: formData,
+})
+  .then((res) => res.text())
+  .then((text) => {
+    try {
+      const data = JSON.parse(text);
+      if (data.status === "success") {
+        updateStepIndicators(3);
+        Swal.fire({
+          icon: "success",
+          title: "Application Submitted!",
+          text: data.message || "Thanks for applying.",
+          timer: 3000,
+          showConfirmButton: false,
+        });
+        form.reset();
+        selectedFileName.textContent = "";
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 3000);
+      } else {
+        Swal.fire("Error", data.message || "Something went wrong.", "error");
+      }
+    } catch (err) {
+      console.error("Invalid JSON:", text);
+      Swal.fire("Error", "Unexpected server error. Try again.", "error");
+    }
+  })
+  .catch((err) => {
+    console.error("Fetch failed:", err);
+    Swal.fire("Error", "Network issue. Try again.", "error");
+  })
+
+
+                  
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                        submitSpinner.classList.add('hidden');
+                        // No form reset here if there was an error, user can fix and re-submit
+                    });
+                } else {
+                    showToast('Please fill in all required fields correctly for Experience Details and provide consent.', 'error');
+                }
+            });
+
+            // Close button functionality (no alert/confirm)
+            closeApplicationBtn.addEventListener('click', function() {
+                window.location.href = 'index.html'; // Direct redirect to home page
+            });
+
+            // Resume file handling
+            resumeInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const file = this.files[0];
+                    const fileSize = file.size / (1024 * 1024); // in MB
+                    const fileType = file.type;
+                    const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+                    clearErrors(); // Clear errors when file input changes
+                    this.closest('.file-upload')?.querySelector('label')?.classList.remove('error-field'); // Remove error border
+
+                    if (fileSize > 2) {
+                        showToast('File size exceeds 2MB limit.', 'error');
+                        this.value = ''; // Clear the input
+                        selectedFileName.textContent = '';
+                        this.closest('.file-upload')?.querySelector('label')?.classList.add('error-field'); // Add error border
+                    } else if (!validTypes.includes(fileType)) {
+                        showToast('Invalid file type. Please upload PDF, DOC, or DOCX.', 'error');
+                        this.value = ''; // Clear the input
+                        selectedFileName.textContent = '';
+                        this.closest('.file-upload')?.querySelector('label')?.classList.add('error-field'); // Add error border
+                    } else {
+                        selectedFileName.textContent = `Selected file: ${file.name}`;
+                        showToast('Resume selected successfully!', 'success');
+                    }
+                } else {
+                    selectedFileName.textContent = '';
+                    clearErrors(); // Clear error if file is deselected
+                    this.closest('.file-upload')?.querySelector('label')?.classList.remove('error-field');
+                }
+            });
+
+            // Fresher toggle
+            fresherToggle.addEventListener('change', function() {
+                clearErrors(); // Clear errors when toggle changes
+                if (this.checked) {
+                    experienceFields.classList.add('opacity-50', 'pointer-events-none');
+                    // Set dummy values if fresher, as they are required by PHP
+                    document.getElementById('company').value = 'N/A';
+                    document.getElementById('position').value = 'Fresher';
+                    document.getElementById('experience').value = 'Less than 1 year';
+                    showToast('Experience fields skipped as you are a fresher.', 'success');
+                } else {
+                    experienceFields.classList.remove('opacity-50', 'pointer-events-none');
+                    document.getElementById('company').value = '';
+                    document.getElementById('position').value = '';
+                    document.getElementById('experience').value = '';
+                }
+            });
+
+            // Initialize
+            updateStepIndicators(currentStep);
+        });
+    </script>
+</body>
+</html>

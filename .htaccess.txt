@@ -1,0 +1,13 @@
+# ✅ Force HTTPS (if SSL is enabled on your domain)
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ✅ Prevent access to applications.json (form data storage)
+<Files "applications.json">
+  Order Allow,Deny
+  Deny from all
+</Files>
+
+# ✅ Prevent directory browsing (so people can't see file lists)
+Options -Indexes

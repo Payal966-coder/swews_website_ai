@@ -1,0 +1,5 @@
+# ✅ Block execution of scripts inside uploads
+<FilesMatch "\.(php|exe|sh|bat|py|js)$">
+  Order Allow,Deny
+  Deny from all
+</FilesMatch>
